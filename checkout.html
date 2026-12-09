@@ -30,8 +30,12 @@ label.check input{width:22px;height:22px;margin-top:2px;accent-color:var(--brand
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .btn.ghost{background:transparent;color:var(--brand);border:2px solid var(--brand)}
 .note{font-size:14px;color:var(--muted);margin-top:10px}
+.bill h1{font-size:22px}
+.bill .price{font-size:24px}
+.bill .muted{font-size:14px}
+details summary{cursor:pointer;font-weight:600;color:var(--brand)}
 footer{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:18px;margin-top:32px}
-footer a,.doc a{color:var(--brand)}
+a{color:var(--brand)}
 footer nav a{margin-right:14px}
 .doc h1{font-size:24px}.doc h2{font-size:19px}
 .doc p,.doc li{text-align:left}
@@ -52,22 +56,22 @@ const esc = s => s.replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",
 if (!club) {
   app.innerHTML = `<div class="card pad"><h1>Оформление заказа</h1><p>Выберите клуб в нашем Telegram-боте — оттуда откроется страница оплаты.</p><a class="btn" href="${BOT_URL}">Открыть Telegram-бот</a></div>`;
 } else {
-  const rows = Object.entries(club.summary).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("");
   const canPay = pay.startsWith(PAY_HOST);
+  const sm = club.summary;
   app.innerHTML = `
-  <div class="card"><img src="${club.image}" alt="">
-   <div class="pad">
-    <h1>${esc(club.title)}</h1>
-    <table class="terms">${rows}<tr><td>Стоимость</td><td class="price"><s>${club.old_price}</s>${club.price}</td></tr></table>
-    <details><summary>Подробное описание</summary><p>${club.offer}</p></details>
-   </div></div>
-  <div class="card pad">
-   <h2 style="margin-top:0">Оформление заказа</h2>
-   <label class="check"><input type="checkbox" id="c1"><span>Я ознакомлен(а) и принимаю условия <a href="oferta.html" target="_blank">публичной оферты</a>, мне исполнилось 18 лет</span></label>
+  <div class="card pad bill">
+   <h1>Информация об оплате</h1>
+   <table class="terms">
+    <tr><td>Получатель</td><td>Асель Альмухан<br><span class="muted">ИП Альмуханов · <a href="${BOT_URL}">@${BOT_URL.split("/").pop()}</a></span></td></tr>
+    <tr><td>Назначение платежа</td><td>Участие в клубе ${esc(club.title.replace(/^Клуб\s*/, ""))}<br><span class="muted">старт ${esc(sm["Старт"])} · ${esc(sm["Продолжительность"])} · онлайн</span></td></tr>
+    <tr><td>Сумма</td><td class="price"><s>${club.old_price}</s>${club.price}</td></tr>
+   </table>
+   <label class="check"><input type="checkbox" id="c1"><span>Я принимаю условия <a href="oferta.html" target="_blank">публичной оферты</a>, мне исполнилось 18 лет</span></label>
    <label class="check"><input type="checkbox" id="c2"><span>Я даю <a href="consent.html" target="_blank">согласие на обработку персональных данных</a> и ознакомлен(а) с <a href="privacy.html" target="_blank">политикой конфиденциальности</a></span></label>
-   ${canPay ? '<button class="btn" id="go" disabled>Перейти к оплате</button><p class="note">Оплата проходит на защищённой странице Robokassa. Доступ в клуб бот пришлёт в Telegram сразу после подтверждения платежа.</p>'
+   ${canPay ? '<button class="btn" id="go" disabled>Перейти к оплате</button><p class="note">🔒 Оплата картой любой страны на защищённой странице Robokassa. После оплаты вернитесь в Telegram — бот пришлёт доступ в клуб.</p>'
             : '<p class="note">Ссылка на оплату устарела. Вернитесь в Telegram-бот и нажмите кнопку оплаты ещё раз.</p><a class="btn ghost" href="' + BOT_URL + '">Вернуться в бот</a>'}
-  </div>`;
+  </div>
+  <details class="card pad"><summary>Что входит в клуб</summary><p>${club.offer}</p></details>`;
   if (canPay) {
     const c1 = document.getElementById("c1"), c2 = document.getElementById("c2"), go = document.getElementById("go");
     const sync = () => go.disabled = !(c1.checked && c2.checked);
